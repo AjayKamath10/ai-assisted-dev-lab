@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111916">
+  <title>Class, decoded - Survey dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17211d;
+      --muted: #78817b;
+      --paper: #f5f4ed;
+      --card: #fffefa;
+      --line: #e7e8df;
+      --lime: #d3fb64;
+      --green: #355a36;
+      --orange: #f28a60;
+      --purple: #8273df;
+      --shadow: 0 18px 50px rgba(34, 43, 35, .07);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 12% 8%, rgba(211, 251, 100, .13), transparent 31rem),
+        var(--paper);
+      color: var(--ink);
+    }
+
+    button, input, select { font: inherit; }
+    button, a, input, select { -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+
+    .shell { width: min(1240px, calc(100% - 48px)); margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      min-height: 76px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 1px solid rgba(23, 33, 29, .1);
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 13px; font-weight: 750; letter-spacing: -.02em; }
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 11px;
+      background: var(--ink);
+      color: var(--lime);
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .top-meta { color: var(--muted); font-size: 12px; }
+
+    .hero {
+      position: relative;
+      display: grid;
+      min-height: 330px;
+      grid-template-columns: minmax(0, 1fr) minmax(220px, 310px);
+      align-items: center;
+      gap: 24px;
+      overflow: hidden;
+      margin: 34px 0 28px;
+      padding: clamp(28px, 5vw, 58px);
+      border-radius: 28px;
+      background: #111916;
+      color: #fbfcf5;
+      box-shadow: var(--shadow);
+    }
+
+    .hero::after {
+      position: absolute;
+      top: -118px;
+      right: 12%;
+      width: 340px;
+      height: 340px;
+      border: 1px solid rgba(211, 251, 100, .22);
+      border-radius: 50%;
+      box-shadow: 0 0 0 38px rgba(211, 251, 100, .035), 0 0 0 78px rgba(211, 251, 100, .025);
+      content: "";
+      pointer-events: none;
+    }
+
+    .hero-copy, .hero-aside { position: relative; z-index: 1; }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 16px;
+      color: var(--lime);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before { width: 7px; height: 7px; border-radius: 50%; background: currentColor; content: ""; }
+
+    h1 {
+      max-width: 700px;
+      margin: 0;
+      font-size: clamp(42px, 7vw, 78px);
+      font-weight: 730;
+      letter-spacing: -.075em;
+      line-height: .96;
+    }
+
+    h1 span { color: var(--lime); }
+
+    .hero-copy > p {
+      max-width: 510px;
+      margin: 20px 0 0;
+      color: #bec7bf;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .hero-aside {
+      justify-self: end;
+      width: min(100%, 265px);
+      padding: 21px;
+      border: 1px solid rgba(255, 255, 255, .13);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, .055);
+      backdrop-filter: blur(8px);
+    }
+
+    .aside-label { color: #aeb8af; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+    .aside-number { margin: 9px 0 5px; color: var(--lime); font-size: 43px; font-weight: 760; letter-spacing: -.07em; }
+    .aside-copy { color: #e0e5dc; font-size: 12px; line-height: 1.5; }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0 0 27px;
+    }
+
+    .load-message { min-height: 20px; color: var(--muted); font-size: 12px; }
+    .load-message.error { color: #a6382b; }
+    .load-button {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 17px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--lime);
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 760;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .load-button:hover { transform: translateY(-2px); box-shadow: 0 9px 20px rgba(108, 139, 36, .18); }
+    .load-button:focus-visible, .filter-control:focus-visible, .search-input:focus-visible {
+      outline: 3px solid rgba(130, 115, 223, .65);
+      outline-offset: 3px;
+    }
+
+    .drop-zone {
+      display: flex;
+      min-height: 52px;
+      flex: 1;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 15px;
+      border: 1px dashed #cbd0c4;
+      border-radius: 13px;
+      color: #68736c;
+      font-size: 12px;
+      transition: border-color .2s ease, background .2s ease;
+    }
+
+    .drop-zone.dragging { border-color: #708c2d; background: rgba(211, 251, 100, .16); }
+    .drop-icon { display: grid; width: 29px; height: 29px; flex: 0 0 29px; place-items: center; border-radius: 9px; background: #e8eddb; color: #405b22; font-size: 15px; }
+    .drop-copy strong { color: var(--ink); }
+    #csvFile { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+
+    .empty-state {
+      display: grid;
+      min-height: 260px;
+      place-items: center;
+      margin: 0 0 50px;
+      padding: 34px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: rgba(255, 254, 250, .72);
+      text-align: center;
+    }
+
+    .empty-inner { max-width: 430px; }
+    .empty-orbit {
+      display: grid;
+      width: 62px;
+      height: 62px;
+      place-items: center;
+      margin: 0 auto 15px;
+      border: 1px solid #dfe4d2;
+      border-radius: 20px;
+      background: #eff5dd;
+      color: #47622a;
+      font-size: 24px;
+    }
+
+    .empty-state h2 { margin: 0 0 8px; font-size: 22px; letter-spacing: -.04em; }
+    .empty-state p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 42px 0 17px;
+    }
+
+    .section-kicker { margin: 0 0 6px; color: #778078; font-size: 10px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    h2 { margin: 0; font-size: clamp(22px, 3vw, 29px); letter-spacing: -.055em; }
+    .section-note { color: var(--muted); font-size: 11px; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .metric {
+      min-height: 142px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--card);
+      box-shadow: 0 7px 22px rgba(34, 43, 35, .035);
+    }
+
+    .metric-label { color: var(--muted); font-size: 11px; font-weight: 650; }
+    .metric-value { margin: 12px 0 4px; font-size: clamp(29px, 4vw, 42px); font-weight: 740; letter-spacing: -.07em; line-height: 1; }
+    .metric-foot { color: #858d85; font-size: 11px; }
+    .metric.accent { background: var(--lime); border-color: var(--lime); }
+    .metric.accent .metric-label, .metric.accent .metric-foot { color: #4a592d; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+    .panel {
+      min-width: 0;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 19px;
+      background: var(--card);
+      box-shadow: 0 7px 22px rgba(34, 43, 35, .035);
+    }
+
+    .panel-head { display: flex; align-items: start; justify-content: space-between; gap: 14px; margin-bottom: 20px; }
+    .panel-title { margin: 0; font-size: 15px; font-weight: 730; letter-spacing: -.03em; }
+    .panel-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .panel-mark { display: grid; width: 31px; height: 31px; flex: 0 0 31px; place-items: center; border-radius: 10px; background: #f0f3e8; color: #5d733c; font-size: 12px; font-weight: 800; }
+
+    .bar-list { display: grid; gap: 15px; }
+    .bar-row { display: grid; gap: 7px; }
+    .bar-copy { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; }
+    .bar-name { overflow: hidden; color: #3a443e; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-value { flex: 0 0 auto; color: #7a847c; font-variant-numeric: tabular-nums; }
+    .bar-track { height: 8px; overflow: hidden; border-radius: 99px; background: #edf0e9; }
+    .bar-fill { height: 100%; min-width: 2px; border-radius: inherit; background: var(--fill, var(--green)); transition: width .45s ease; }
+    .bar-row:nth-child(3n + 2) .bar-fill { --fill: var(--orange); }
+    .bar-row:nth-child(3n) .bar-fill { --fill: var(--purple); }
+
+    .ai-layout { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 22px; }
+    .donut {
+      display: grid;
+      width: 142px;
+      aspect-ratio: 1;
+      place-items: center;
+      border-radius: 50%;
+      background: conic-gradient(var(--lime) 0 var(--donut-value, 0%), #e9eee2 var(--donut-value, 0%) 100%);
+    }
+
+    .donut-inner { display: grid; width: 104px; aspect-ratio: 1; place-content: center; border-radius: 50%; background: var(--card); text-align: center; }
+    .donut-value { font-size: 27px; font-weight: 780; letter-spacing: -.07em; }
+    .donut-caption { color: var(--muted); font-size: 10px; }
+    .legend { display: grid; gap: 12px; }
+    .legend-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #566159; font-size: 12px; }
+    .legend-left { display: inline-flex; align-items: center; gap: 8px; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dot, var(--green)); }
+    .legend-count { color: var(--ink); font-weight: 750; font-variant-numeric: tabular-nums; }
+
+    .scale-list { display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; gap: 9px; min-height: 130px; }
+    .scale-col { display: grid; grid-template-rows: 18px 92px 20px; align-items: end; gap: 5px; text-align: center; }
+    .scale-count { color: #667168; font-size: 10px; font-variant-numeric: tabular-nums; }
+    .scale-track { display: flex; align-items: end; height: 92px; overflow: hidden; border-radius: 8px 8px 3px 3px; background: #f0f2ec; }
+    .scale-fill { width: 100%; min-height: 2px; border-radius: 7px 7px 2px 2px; background: var(--green); }
+    .scale-col:nth-child(2) .scale-fill { background: #779853; }
+    .scale-col:nth-child(3) .scale-fill { background: #a8c94d; }
+    .scale-col:nth-child(4) .scale-fill { background: #d3dc67; }
+    .scale-col:nth-child(5) .scale-fill { background: var(--orange); }
+    .scale-label { color: var(--muted); font-size: 10px; }
+    .scale-mean { margin-top: 15px; padding-top: 13px; border-top: 1px solid var(--line); color: #68736b; font-size: 11px; }
+    .scale-mean strong { color: var(--ink); font-size: 18px; letter-spacing: -.04em; }
+
+    .insight-card {
+      position: relative;
+      min-height: 153px;
+      overflow: hidden;
+      padding: 22px;
+      border-radius: 19px;
+      background: #e8eee1;
+    }
+
+    .insight-card:nth-child(2) { background: #f9e9df; }
+    .insight-card:nth-child(3) { background: #eae7f8; }
+    .insight-index { color: #74806e; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+    .insight-big { margin: 15px 0 6px; font-size: 27px; font-weight: 760; letter-spacing: -.06em; }
+    .insight-text { max-width: 280px; margin: 0; color: #606a61; font-size: 11px; line-height: 1.55; }
+
+    .quality-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      margin-top: 15px;
+      padding: 15px 17px;
+      border: 1px solid #efdfb9;
+      border-radius: 14px;
+      background: #fff8e9;
+      color: #6e5c37;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .quality-icon { display: grid; width: 22px; height: 22px; flex: 0 0 22px; place-items: center; border-radius: 7px; background: #f5e6bf; font-weight: 800; }
+    .table-panel { padding: 0; overflow: hidden; }
+    .table-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+    .table-title { margin: 0; font-size: 14px; font-weight: 750; }
+    .table-count { margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .table-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .search-input, .filter-control {
+      min-height: 37px;
+      padding: 0 11px;
+      border: 1px solid #e1e5dc;
+      border-radius: 10px;
+      background: #fffefa;
+      color: var(--ink);
+      font-size: 11px;
+    }
+
+    .search-input { width: min(230px, 46vw); }
+    .table-scroll { max-height: 570px; overflow: auto; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 11px; }
+    th, td { min-width: 110px; max-width: 230px; padding: 11px 13px; border-bottom: 1px solid #eef0ea; text-align: left; vertical-align: top; }
+    th { position: sticky; z-index: 2; top: 0; background: #f8f9f4; color: #59645d; font-size: 10px; font-weight: 750; }
+    td { color: #3c4740; }
+    tbody tr:hover { background: #f8faef; }
+    td:first-child, th:first-child { min-width: 52px; width: 52px; color: #9aa198; text-align: right; }
+    .no-results { padding: 26px; color: var(--muted); text-align: center; }
+
+    footer { display: flex; justify-content: space-between; gap: 15px; margin: 30px 0 36px; padding-top: 17px; border-top: 1px solid rgba(23, 33, 29, .1); color: #818a82; font-size: 10px; }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr 230px; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 > :last-child { grid-column: span 2; }
+    }
+
+    @media (max-width: 640px) {
+      .shell { width: min(100% - 28px, 540px); }
+      .topbar { min-height: 62px; }
+      .top-meta { display: none; }
+      .hero { min-height: auto; grid-template-columns: 1fr; gap: 24px; margin-top: 18px; padding: 28px 23px; border-radius: 22px; }
+      .hero::after { top: -190px; right: -80px; }
+      .hero-aside { justify-self: start; width: 100%; padding: 15px 17px; }
+      .aside-number { display: inline-block; margin: 6px 9px 0 0; font-size: 31px; }
+      .aside-copy { display: inline; }
+      .controls { align-items: stretch; flex-direction: column; }
+      .drop-zone { min-height: 64px; }
+      .load-button { width: 100%; }
+      .metrics { gap: 9px; }
+      .metric { min-height: 122px; padding: 15px; border-radius: 15px; }
+      .metric-value { font-size: 32px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .grid-3 > :last-child { grid-column: auto; }
+      .panel { padding: 18px; }
+      .ai-layout { grid-template-columns: 120px minmax(0, 1fr); gap: 15px; }
+      .donut { width: 116px; }
+      .donut-inner { width: 84px; }
+      .donut-value { font-size: 23px; }
+      .section-heading { align-items: start; flex-direction: column; }
+      .table-toolbar { align-items: stretch; flex-direction: column; }
+      .table-filters { display: grid; grid-template-columns: 1fr 1fr; }
+      .search-input { width: 100%; grid-column: span 2; }
+      footer { flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">C/</span><span>FIELD NOTES <span style="color:#909990;font-weight:550">/ CLASS SURVEY</span></span></div>
+      <div class="top-meta">A little signal from the classroom</div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <p class="eyebrow">The 2026 class snapshot</p>
+          <h1 id="page-title">Class,<br><span>decoded.</span></h1>
+          <p>A lively little portrait of what the class listens to, learns with, and reaches for first.</p>
+        </div>
+        <aside class="hero-aside" aria-label="Dashboard summary">
+          <div class="aside-label">A survey, made visible</div>
+          <div class="aside-number" id="heroCount">--</div>
+          <div class="aside-copy">voices in the room. One dataset. Lots of small stories.</div>
+        </aside>
+      </section>
+
+      <section class="controls" aria-label="Load survey data">
+        <div class="drop-zone" id="dropZone">
+          <span class="drop-icon" aria-hidden="true">+</span>
+          <div class="drop-copy"><strong>Bring the survey in.</strong> Choose or drop the CSV file here. It stays in your browser.</div>
+        </div>
+        <input id="csvFile" type="file" accept=".csv,text/csv">
+        <button class="load-button" id="chooseFile" type="button">Choose survey CSV <span aria-hidden="true">-&gt;</span></button>
+      </section>
+      <p class="load-message" id="loadMessage" role="status" aria-live="polite"></p>
+
+      <section class="empty-state" id="emptyState">
+        <div class="empty-inner">
+          <div class="empty-orbit" aria-hidden="true">CSV</div>
+          <h2>Ready when your data is.</h2>
+          <p>Load <strong>Class survey.csv</strong> to reveal the class patterns, thoughtful caveats, and every response in one searchable view.</p>
+        </div>
+      </section>
+
+      <div id="dashboard" hidden>
+        <section aria-labelledby="overview-title">
+          <div class="section-heading">
+            <div><p class="section-kicker">01 / At a glance</p><h2 id="overview-title">The room, in a few numbers.</h2></div>
+            <div class="section-note" id="dataMeta"></div>
+          </div>
+          <div class="metrics" id="metrics"></div>
+        </section>
+
+        <section aria-labelledby="choices-title">
+          <div class="section-heading">
+            <div><p class="section-kicker">02 / Little preferences</p><h2 id="choices-title">What people reach for.</h2></div>
+            <div class="section-note">Shares use answered responses.</div>
+          </div>
+          <div class="grid-2">
+            <article class="panel">
+              <div class="panel-head"><div><h3 class="panel-title">The forever-food vote</h3><p class="panel-subtitle">One pick, no wrong answers.</p></div><span class="panel-mark">01</span></div>
+              <div class="bar-list" id="foodChart"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><div><h3 class="panel-title">Tea, coffee, or a pause?</h3><p class="panel-subtitle">A near-perfect three-way split.</p></div><span class="panel-mark">02</span></div>
+              <div class="bar-list" id="beverageChart"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><div><h3 class="panel-title">Languages in the mix</h3><p class="panel-subtitle">As students wrote them in the form.</p></div><span class="panel-mark">03</span></div>
+              <div class="bar-list" id="languageChart"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><div><h3 class="panel-title">On repeat</h3><p class="panel-subtitle">Most-mentioned music services; selections can overlap.</p></div><span class="panel-mark">04</span></div>
+              <div class="bar-list" id="platformChart"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><div><h3 class="panel-title">Matchday roll call</h3><p class="panel-subtitle">Favourite IPL teams, as answered.</p></div><span class="panel-mark">05</span></div>
+              <div class="bar-list" id="teamChart"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><div><h3 class="panel-title">Three sections, one room</h3><p class="panel-subtitle">Where the responses came from.</p></div><span class="panel-mark">06</span></div>
+              <div class="bar-list" id="sectionChart"></div>
+            </article>
+          </div>
+        </section>
+
+        <section aria-labelledby="signals-title">
+          <div class="section-heading">
+            <div><p class="section-kicker">03 / Learning signals</p><h2 id="signals-title">Tools are common. Confidence varies.</h2></div>
+            <div class="section-note">Self-ratings are not a skills test.</div>
+          </div>
+          <div class="grid-2">
+            <article class="panel">
+              <div class="panel-head"><div><h3 class="panel-title">AI is already in the toolkit</h3><p class="panel-subtitle">"Yes" or "Sometimes" to using AI for coding.</p></div><span class="panel-mark">AI</span></div>
+              <div class="ai-layout">
+                <div class="donut" id="aiDonut" role="img" aria-label="AI coding tool usage"><div class="donut-inner"><span class="donut-value" id="aiPercent">--</span><span class="donut-caption">use at least sometimes</span></div></div>
+                <div class="legend" id="aiLegend"></div>
+              </div>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><div><h3 class="panel-title">Python comfort</h3><p class="panel-subtitle">How the 1-to-5 self-ratings stack up.</p></div><span class="panel-mark">PY</span></div>
+              <div class="scale-list" id="pythonScale"></div>
+              <div class="scale-mean" id="pythonMean"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><div><h3 class="panel-title">Git familiarity</h3><p class="panel-subtitle">A quick read on confidence with version control.</p></div><span class="panel-mark">GT</span></div>
+              <div class="scale-list" id="gitScale"></div>
+              <div class="scale-mean" id="gitMean"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><div><h3 class="panel-title">A useful way to teach it</h3><p class="panel-subtitle">A reading of the class-wide pattern.</p></div><span class="panel-mark">+</span></div>
+              <div class="insight-big" id="learningInsight">Start together.</div>
+              <p class="insight-text">AI adoption is high, while many learners still place their Python and Git confidence around the middle. Begin with a shared workflow, then offer stretch tasks.</p>
+            </article>
+          </div>
+        </section>
+
+        <section aria-labelledby="rhythm-title">
+          <div class="section-heading">
+            <div><p class="section-kicker">04 / Everyday rhythm</p><h2 id="rhythm-title">A few human details.</h2></div>
+            <div class="section-note">Medians are less swayed by extreme entries.</div>
+          </div>
+          <div class="grid-3" id="rhythmCards"></div>
+          <div class="quality-note" id="qualityNote"><span class="quality-icon" aria-hidden="true">!</span><span></span></div>
+        </section>
+
+        <section aria-labelledby="favorites-title">
+          <div class="section-heading">
+            <div><p class="section-kicker">05 / The roll call</p><h2 id="favorites-title">A few names to remember.</h2></div>
+            <div class="section-note">Open-text answers are shown as entered.</div>
+          </div>
+          <div class="grid-2">
+            <article class="panel">
+              <div class="panel-head"><div><h3 class="panel-title">Most-mentioned singers</h3><p class="panel-subtitle">Exact spelling variants remain separate.</p></div><span class="panel-mark">01</span></div>
+              <div class="bar-list" id="singerChart"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><div><h3 class="panel-title">Movie mentions</h3><p class="panel-subtitle">Similar titles are not automatically merged.</p></div><span class="panel-mark">02</span></div>
+              <div class="bar-list" id="movieChart"></div>
+            </article>
+          </div>
+        </section>
+
+        <section aria-labelledby="responses-title">
+          <div class="section-heading">
+            <div><p class="section-kicker">06 / Explore the rows</p><h2 id="responses-title">Every answer, searchable.</h2></div>
+            <div class="section-note">Filter by section or search any field.</div>
+          </div>
+          <div class="panel table-panel">
+            <div class="table-toolbar">
+              <div><h3 class="table-title">Response explorer</h3><div class="table-count" id="tableCount"></div></div>
+              <div class="table-filters">
+                <input class="search-input" id="searchInput" type="search" placeholder="Search responses..." aria-label="Search all responses">
+                <select class="filter-control" id="sectionFilter" aria-label="Filter by section"><option value="">All sections</option></select>
+                <select class="filter-control" id="sortOrder" aria-label="Sort responses"><option value="original">Form order</option><option value="section">Section</option></select>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead id="tableHead"></thead>
+                <tbody id="tableBody"></tbody>
+              </table>
+              <div class="no-results" id="noResults" hidden>No responses match those filters.</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer><span>Class, decoded / descriptive, not definitive.</span><span id="footerSource">Your file stays on this device.</span></footer>
+  </div>
+
+  <script>
+    "use strict";
+
+    const FIELDS = {
+      section: "Section",
+      sleep: "Hours of sleep last night",
+      beverage: "Tea, coffee or neither",
+      food: "Biryani, dosa or pizza, if you could only eat one forever?",
+      language: "Favourite programming language",
+      python: "How comfortable are you with python",
+      ai: "Do you already use AI tools for coding?",
+      git: "How familiar are you with Git",
+      screen: "Daily screen time in hours",
+      commute: "Commute to college in minutes",
+      movie: "Favorite movie watched in 2026",
+      team: "Favourite IPL team",
+      platforms: "How do you listen to music?",
+      singer: "Favourite singer",
+      music: "How many minutes did you listen to music in your most recent Wrapped (Spotify or YouTube Music) - optional"
+    };
+
+    const state = { headers: [], rows: [], filename: "", visibleRows: [] };
+    const input = document.getElementById("csvFile");
+    const dropZone = document.getElementById("dropZone");
+    const loadMessage = document.getElementById("loadMessage");
+
+    function parseCsv(text) {
+      const source = text.replace(/^\uFEFF/, "");
+      const records = [];
+      let record = [];
+      let field = "";
+      let quoted = false;
+
+      for (let i = 0; i < source.length; i += 1) {
+        const char = source[i];
+        if (quoted) {
+          if (char === '"' && source[i + 1] === '"') {
+            field += '"';
+            i += 1;
+          } else if (char === '"') {
+            quoted = false;
+          } else {
+            field += char;
+          }
+        } else if (char === '"' && field.length === 0) {
+          quoted = true;
+        } else if (char === ",") {
+          record.push(field);
+          field = "";
+        } else if (char === "\n" || char === "\r") {
+          if (char === "\r" && source[i + 1] === "\n") i += 1;
+          record.push(field);
+          if (record.some((value) => value !== "")) records.push(record);
+          record = [];
+          field = "";
+        } else {
+          field += char;
+        }
+      }
+
+      if (quoted) throw new Error("The CSV has an unfinished quoted field.");
+      if (field.length > 0 || record.length > 0) {
+        record.push(field);
+        if (record.some((value) => value !== "")) records.push(record);
+      }
+      if (records.length < 2) throw new Error("The CSV needs a header and at least one response.");
+
+      const headers = records[0].map((value) => value.trim());
+      const missing = Object.values(FIELDS).filter((name) => !headers.includes(name));
+      if (missing.length) {
+        throw new Error("This does not look like the class survey CSV. Missing column: " + missing[0]);
+      }
+
+      const rows = records.slice(1).map((cells, index) => {
+        if (cells.length !== headers.length) {
+          throw new Error("Row " + (index + 2) + " has " + cells.length + " columns; expected " + headers.length + ".");
+        }
+        return Object.fromEntries(headers.map((header, cell) => [header, cells[cell]]));
+      });
+      return { headers, rows };
+    }
+
+    function valuesFor(field) {
+      return state.rows.map((row) => (row[field] || "").trim()).filter(Boolean);
+    }
+
+    function countValues(values) {
+      const counts = new Map();
+      values.forEach((value) => counts.set(value, (counts.get(value) || 0) + 1));
+      return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    }
+
+    function numericValues(field) {
+      return valuesFor(field).map(Number).filter(Number.isFinite);
+    }
+
+    function median(values) {
+      if (!values.length) return null;
+      const ordered = [...values].sort((a, b) => a - b);
+      const middle = Math.floor(ordered.length / 2);
+      return ordered.length % 2 ? ordered[middle] : (ordered[middle - 1] + ordered[middle]) / 2;
+    }
+
+    function average(values) {
+      return values.length ? values.reduce((total, value) => total + value, 0) / values.length : null;
+    }
+
+    function percent(value, total) {
+      return total ? Math.round((value / total) * 100) : 0;
+    }
+
+    function setText(id, text) {
+      document.getElementById(id).textContent = text;
+    }
+
+    function makeMetric(label, value, foot, accent) {
+      const article = document.createElement("article");
+      article.className = "metric" + (accent ? " accent" : "");
+      const title = document.createElement("div");
+      title.className = "metric-label";
+      title.textContent = label;
+      const number = document.createElement("div");
+      number.className = "metric-value";
+      number.textContent = value;
+      const note = document.createElement("div");
+      note.className = "metric-foot";
+      note.textContent = foot;
+      article.append(title, number, note);
+      return article;
+    }
+
+    function renderMetrics() {
+      const aiCounts = new Map(countValues(valuesFor(FIELDS.ai)));
+      const aiActive = (aiCounts.get("Yes") || 0) + (aiCounts.get("Sometimes") || 0);
+      const sleepMedian = median(numericValues(FIELDS.sleep));
+      const pythonMean = average(numericValues(FIELDS.python));
+      const metrics = [
+        makeMetric("Responses", String(state.rows.length), "across the class", true),
+        makeMetric("AI, at least sometimes", percent(aiActive, valuesFor(FIELDS.ai).length) + "%", aiActive + " students", false),
+        makeMetric("Python comfort", pythonMean === null ? "n/a" : pythonMean.toFixed(1) + " / 5", "self-rated average", false),
+        makeMetric("Sleep, last night", sleepMedian === null ? "n/a" : sleepMedian + " hrs", "median response", false)
+      ];
+      const container = document.getElementById("metrics");
+      container.replaceChildren(...metrics);
+      setText("heroCount", String(state.rows.length));
+      setText("dataMeta", "Based on " + state.rows.length + " submitted responses");
+    }
+
+    function renderBars(containerId, field, limit, multiSelect) {
+      const container = document.getElementById(containerId);
+      const values = multiSelect
+        ? state.rows.flatMap((row) => (row[field] || "").split(";").map((item) => item.trim()).filter(Boolean))
+        : valuesFor(field);
+      const entries = countValues(values).slice(0, limit);
+      const total = multiSelect ? state.rows.length : values.length;
+      if (!entries.length) {
+        container.textContent = "No responses yet.";
+        return;
+      }
+      const maximum = entries[0][1];
+      container.replaceChildren();
+      entries.forEach(([label, count]) => {
+        const row = document.createElement("div");
+        row.className = "bar-row";
+        const copy = document.createElement("div");
+        copy.className = "bar-copy";
+        const name = document.createElement("span");
+        name.className = "bar-name";
+        name.textContent = label;
+        const value = document.createElement("span");
+        value.className = "bar-value";
+        value.textContent = count + "  /  " + percent(count, total) + "%";
+        copy.append(name, value);
+        const track = document.createElement("div");
+        track.className = "bar-track";
+        const fill = document.createElement("div");
+        fill.className = "bar-fill";
+        fill.style.width = percent(count, maximum) + "%";
+        track.append(fill);
+        row.append(copy, track);
+        container.append(row);
+      });
+    }
+
+    function renderAi() {
+      const counts = new Map(countValues(valuesFor(FIELDS.ai)));
+      const total = valuesFor(FIELDS.ai).length;
+      const active = (counts.get("Yes") || 0) + (counts.get("Sometimes") || 0);
+      const activePercent = percent(active, total);
+      document.getElementById("aiDonut").style.setProperty("--donut-value", activePercent + "%");
+      setText("aiPercent", activePercent + "%");
+      const colors = { Yes: "var(--green)", Sometimes: "var(--orange)", No: "var(--purple)" };
+      const legend = document.getElementById("aiLegend");
+      legend.replaceChildren();
+      ["Yes", "Sometimes", "No"].forEach((answer) => {
+        const item = document.createElement("div");
+        item.className = "legend-item";
+        const left = document.createElement("span");
+        left.className = "legend-left";
+        const dot = document.createElement("span");
+        dot.className = "legend-dot";
+        dot.style.setProperty("--dot", colors[answer]);
+        const label = document.createElement("span");
+        label.textContent = answer;
+        left.append(dot, label);
+        const count = document.createElement("span");
+        count.className = "legend-count";
+        count.textContent = (counts.get(answer) || 0) + " (" + percent(counts.get(answer) || 0, total) + "%)";
+        item.append(left, count);
+        legend.append(item);
+      });
+    }
+
+    function renderScale(field, chartId, meanId) {
+      const values = numericValues(field).filter((value) => Number.isInteger(value) && value >= 1 && value <= 5);
+      const counts = [1, 2, 3, 4, 5].map((scale) => values.filter((value) => value === scale).length);
+      const maximum = Math.max(1, ...counts);
+      const chart = document.getElementById(chartId);
+      chart.replaceChildren();
+      counts.forEach((count, index) => {
+        const column = document.createElement("div");
+        column.className = "scale-col";
+        const countLabel = document.createElement("span");
+        countLabel.className = "scale-count";
+        countLabel.textContent = String(count);
+        const track = document.createElement("div");
+        track.className = "scale-track";
+        const fill = document.createElement("div");
+        fill.className = "scale-fill";
+        fill.style.height = Math.max(2, (count / maximum) * 92) + "px";
+        track.append(fill);
+        const label = document.createElement("span");
+        label.className = "scale-label";
+        label.textContent = String(index + 1);
+        column.append(countLabel, track, label);
+        chart.append(column);
+      });
+      const mean = average(values);
+      document.getElementById(meanId).innerHTML =
+        "Average self-rating: <strong>" + (mean === null ? "n/a" : mean.toFixed(2)) + "</strong> <span> / 5</span>";
+    }
+
+    function renderRhythm() {
+      const sleep = numericValues(FIELDS.sleep);
+      const screen = numericValues(FIELDS.screen);
+      const commute = numericValues(FIELDS.commute);
+      const wrapped = numericValues(FIELDS.music);
+      const wrappedTextAnswers = valuesFor(FIELDS.music).length - wrapped.length;
+      const cards = [
+        {
+          index: "SLEEP",
+          value: median(sleep) === null ? "n/a" : median(sleep) + " hrs",
+          text: "median from " + sleep.length + " numeric answers. " + sleep.filter((value) => value < 6).length + " reported under 6 hours."
+        },
+        {
+          index: "SCREEN TIME",
+          value: median(screen) === null ? "n/a" : median(screen) + " hrs",
+          text: "median daily screen time from " + screen.length + " answers. Self-reported, so treat as an estimate."
+        },
+        {
+          index: "COMMUTE",
+          value: median(commute) === null ? "n/a" : median(commute) + " min",
+          text: "median from " + commute.length + " answers. The mean is higher because a few entries are unusually large."
+        }
+      ];
+      const container = document.getElementById("rhythmCards");
+      container.replaceChildren();
+      cards.forEach((item, index) => {
+        const card = document.createElement("article");
+        card.className = "insight-card";
+        card.innerHTML =
+          '<div class="insight-index">' + item.index + " / 0" + (index + 1) + '</div>' +
+          '<div class="insight-big">' + item.value + "</div>" +
+          '<p class="insight-text">' + item.text + "</p>";
+        container.append(card);
+      });
+
+      const unusualSleep = sleep.filter((value) => value < 1 || value > 12);
+      const longCommutes = commute.filter((value) => value > 240);
+      const warnings = [];
+      if (wrapped.length && Math.max(...wrapped) > Math.max(100, median(wrapped) * 10)) {
+        warnings.push("Wrapped listening minutes vary widely");
+      }
+      if (wrappedTextAnswers) {
+        warnings.push(wrappedTextAnswers + " Wrapped-minute answers are not numeric");
+      }
+      const note = document.querySelector("#qualityNote span:last-child");
+      if (unusualSleep.length) warnings.push(unusualSleep.length + " sleep values are outside 1-12 hours");
+      if (longCommutes.length) warnings.push(longCommutes.length + " commutes are over 4 hours");
+      note.textContent = warnings.length
+        ? "Data check: " + warnings.join("; ") + ". Treat unusual or inconsistent self-reported entries cautiously."
+        : "No extreme sleep or commute entries were detected. These are still self-reported estimates.";
+    }
+
+    function renderTable() {
+      const query = document.getElementById("searchInput").value.trim().toLocaleLowerCase();
+      const section = document.getElementById("sectionFilter").value;
+      const sortOrder = document.getElementById("sortOrder").value;
+      let rows = state.rows.map((row, index) => ({ row, index }));
+      if (section) rows = rows.filter(({ row }) => row[FIELDS.section] === section);
+      if (query) {
+        rows = rows.filter(({ row }) =>
+          state.headers.some((header) => (row[header] || "").toLocaleLowerCase().includes(query))
+        );
+      }
+      if (sortOrder === "section") {
+        rows.sort((a, b) =>
+          (a.row[FIELDS.section] || "").localeCompare(b.row[FIELDS.section] || "", undefined, { numeric: true }) ||
+          a.index - b.index
+        );
+      }
+
+      const head = document.getElementById("tableHead");
+      const body = document.getElementById("tableBody");
+      head.replaceChildren();
+      body.replaceChildren();
+      const headerRow = document.createElement("tr");
+      ["#", ...state.headers].forEach((label) => {
+        const cell = document.createElement("th");
+        cell.scope = "col";
+        cell.textContent = label;
+        headerRow.append(cell);
+      });
+      const header = document.createElement("thead");
+      header.append(headerRow);
+      head.replaceWith(header);
+      header.id = "tableHead";
+
+      rows.forEach(({ row, index }) => {
+        const tableRow = document.createElement("tr");
+        const number = document.createElement("td");
+        number.textContent = String(index + 1);
+        tableRow.append(number);
+        state.headers.forEach((field) => {
+          const cell = document.createElement("td");
+          cell.textContent = row[field] || "";
+          tableRow.append(cell);
+        });
+        body.append(tableRow);
+      });
+      setText("tableCount", rows.length + " of " + state.rows.length + " responses");
+      document.getElementById("noResults").hidden = rows.length > 0;
+    }
+
+    function setDataset(text, filename) {
+      const parsed = parseCsv(text);
+      state.headers = parsed.headers;
+      state.rows = parsed.rows;
+      state.filename = filename;
+      document.getElementById("emptyState").hidden = true;
+      document.getElementById("dashboard").hidden = false;
+      document.getElementById("footerSource").textContent = filename + " - processed locally in your browser.";
+      loadMessage.className = "load-message";
+      loadMessage.textContent = "Loaded " + filename + ". No data was uploaded.";
+
+      renderMetrics();
+      renderBars("foodChart", FIELDS.food, 6);
+      renderBars("beverageChart", FIELDS.beverage, 6);
+      renderBars("languageChart", FIELDS.language, 8);
+      renderBars("platformChart", FIELDS.platforms, 8, true);
+      renderBars("teamChart", FIELDS.team, 8);
+      renderBars("sectionChart", FIELDS.section, 8);
+      renderAi();
+      renderScale(FIELDS.python, "pythonScale", "pythonMean");
+      renderScale(FIELDS.git, "gitScale", "gitMean");
+      renderRhythm();
+      renderBars("singerChart", FIELDS.singer, 6);
+      renderBars("movieChart", FIELDS.movie, 6);
+
+      const sectionFilter = document.getElementById("sectionFilter");
+      sectionFilter.replaceChildren(new Option("All sections", ""));
+      countValues(valuesFor(FIELDS.section)).forEach(([value]) => {
+        sectionFilter.add(new Option("Section " + value, value));
+      });
+      renderTable();
+    }
+
+    async function readFile(file) {
+      if (!file) return;
+      if (!file.name.toLocaleLowerCase().endsWith(".csv")) {
+        loadMessage.className = "load-message error";
+        loadMessage.textContent = "Please choose a .csv file.";
+        return;
+      }
+      try {
+        setDataset(await file.text(), file.name);
+      } catch (error) {
+        loadMessage.className = "load-message error";
+        loadMessage.textContent = error instanceof Error ? error.message : "Could not read this CSV.";
+      }
+    }
+
+    document.getElementById("chooseFile").addEventListener("click", () => input.click());
+    input.addEventListener("change", (event) => readFile(event.target.files[0]));
+    ["dragenter", "dragover"].forEach((eventName) => dropZone.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      dropZone.classList.add("dragging");
+    }));
+    ["dragleave", "drop"].forEach((eventName) => dropZone.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      dropZone.classList.remove("dragging");
+    }));
+    dropZone.addEventListener("drop", (event) => readFile(event.dataTransfer.files[0]));
+    document.getElementById("searchInput").addEventListener("input", renderTable);
+    document.getElementById("sectionFilter").addEventListener("change", renderTable);
+    document.getElementById("sortOrder").addEventListener("change", renderTable);
+  </script>
+</body>
+</html>
