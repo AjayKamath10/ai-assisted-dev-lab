@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A short lesson tracing how the Student Management System starts in the browser.">
+    <title>What does index.html do? — Student Management System lesson</title>
+    <link rel="stylesheet" href="../assets/lesson.css">
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">Student Management System · Lesson 1</p>
+      <h1>What does <code>index.html</code> do?</h1>
+      <p>It is the browser's starting document for the frontend. In this Vite project, it provides the page shell and points Vite and the browser to the JavaScript module that starts React.</p>
+
+      <h2>Trace the startup chain</h2>
+      <pre><code>frontend/index.html
+  └─ &lt;script type="module" src="/src/main.jsx"&gt;
+       └─ createRoot(document.getElementById("root")).render(...)
+            └─ &lt;App /&gt; and the student-management screens</code></pre>
+      <p>Vite treats <code>index.html</code> as an application entry point and processes its module script. In <a href="../frontend/src/main.jsx">main.jsx</a>, React finds the element whose id is <code>root</code> and renders the app into it.</p>
+
+      <h2>Read this project's file</h2>
+      <ul>
+        <li><code>&lt;!doctype html&gt;</code> and <code>&lt;html lang="en"&gt;</code> establish a standards-mode English document.</li>
+        <li>The charset and viewport metadata help the browser interpret text and display the page on different screen sizes.</li>
+        <li>The description and title describe the page; the title appears in the browser tab.</li>
+        <li><code>&lt;div id="root"&gt;&lt;/div&gt;</code> is the empty mount point React fills.</li>
+        <li>The module script loads <code>/src/main.jsx</code>, which imports the app and styles.</li>
+      </ul>
+
+      <div class="callout">
+        <strong>Key distinction:</strong> <code>index.html</code> does not contain the student pages. It starts the JavaScript app that renders them. It is also not a React component.
+      </div>
+
+      <h2>Quick check</h2>
+      <div class="exercise">
+        <p><strong>Predict:</strong> what would happen if you changed <code>id="root"</code> to <code>id="app"</code> but left <code>main.jsx</code> unchanged?</p>
+        <details>
+          <summary>Show the explanation</summary>
+          <p><code>main.jsx</code> still asks the browser for an element named <code>root</code>. It gets <code>null</code>, so React has no DOM element to mount into and startup fails. The IDs need to match.</p>
+        </details>
+      </div>
+
+      <h2>Continue learning</h2>
+      <ul>
+        <li><a href="../reference/index-html-cheatsheet.html">Open the index.html quick reference</a></li>
+        <li><a href="../RESOURCES.md">Browse the trusted resources</a></li>
+        <li><a href="../frontend/index.html">Inspect the project's index.html</a></li>
+        <li><a href="../frontend/src/main.jsx">Trace into main.jsx</a></li>
+      </ul>
+
+      <footer>
+        <p>Sources: <a href="https://vite.dev/guide/">Vite Getting Started</a>, <a href="https://react.dev/reference/react-dom/client/createRoot">React createRoot</a>, and <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script">MDN script element</a>. Ask a follow-up if any step in the startup chain is unclear.</p>
+      </footer>
+    </main>
+  </body>
+</html>
