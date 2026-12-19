@@ -1,0 +1,26 @@
+.attendance-controls {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  align-items: end;
+}
+
+@media (min-width: 768px) {
+  .attendance-controls {
+    grid-template-columns: 1.5fr 1fr;
+  }
+}
+
+.attendance-radios {
+  display: inline-flex;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.attendance-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
