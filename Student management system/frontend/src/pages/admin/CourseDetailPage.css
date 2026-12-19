@@ -1,0 +1,12 @@
+.enroll-bar {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  align-items: end;
+}
+
+@media (min-width: 768px) {
+  .enroll-bar {
+    grid-template-columns: 1fr 1.5fr auto;
+  }
+}
