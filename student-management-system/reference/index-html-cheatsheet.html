@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Vite React index.html quick reference</title>
+    <link rel="stylesheet" href="../assets/lesson.css">
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">Quick reference</p>
+      <h1>Vite + React: index.html</h1>
+      <ul>
+        <li><code>&lt;!doctype html&gt;</code>: use standards-mode HTML.</li>
+        <li><code>&lt;html lang="en"&gt;</code>: identify the document language.</li>
+        <li><code>&lt;meta charset="UTF-8"&gt;</code>: set text encoding.</li>
+        <li><code>&lt;meta name="viewport"&gt;</code>: make the page use the device viewport.</li>
+        <li><code>&lt;title&gt;</code> and description: provide document metadata.</li>
+        <li><code>&lt;div id="root"&gt;</code>: empty DOM element React takes over.</li>
+        <li><code>&lt;script type="module" src="/src/main.jsx"&gt;</code>: load the app entry module; Vite processes it.</li>
+      </ul>
+      <p>Startup chain: <code>index.html</code> → <code>src/main.jsx</code> → <code>createRoot(#root).render(...)</code> → <code>App</code>.</p>
+      <p><a href="../frontend/index.html">Open the project's index.html</a> · <a href="../frontend/src/main.jsx">Open its React entry file</a></p>
+      <p><a href="../lessons/0001-what-index-html-does.html">Return to the lesson</a></p>
+    </main>
+  </body>
+</html>

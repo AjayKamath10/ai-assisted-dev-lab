@@ -17,5 +17,9 @@ day1/
     solution/               Completed solution
 ```
 
+## Student Management System
+
+The full React and Flask application, setup instructions, and local demo credentials are in [`student-management-system/README.md`](student-management-system/README.md).
+
 ## Requirements
-Python 3.9 or newer. No extra packages for the relay project.
+Python 3.9 or newer. The relay program uses only the standard library; the solution tests require `pytest`.
